@@ -20,6 +20,7 @@ enum Commands {
         #[arg(long)]
         amount: u64,
     },
+    List,
 }
 
 #[derive(Serialize, Deserialize, Default)]
@@ -42,6 +43,7 @@ fn save_data(data: &ExpenseData) {
     file.write_all(data_json.as_bytes())
         .expect("Save tasks json");
 }
+
 fn get_data() -> ExpenseData {
     let json_file = File::open("expenses.json");
     if let Ok(json_file) = json_file {
@@ -68,13 +70,27 @@ fn add(description: String, amount: u64) {
     println!("Expense added successfully (ID: {})", id);
 }
 
+fn list() {
+    let data = get_data();
+    println!("ID\tDate\t\tDescription\tAmount");
+    data.expenses.iter().for_each(|e| {
+        println!(
+            "{}\t{}\t{}\t\t{}",
+            e.id,
+            e.date.format("%Y-%m-%d"),
+            e.description,
+            e.amount
+        )
+    });
+}
+
 fn main() {
     let cli = Cli::parse();
-    println!("{:?}", cli);
     match cli.command {
         Commands::Add {
             description,
             amount,
         } => add(description, amount),
+        Commands::List => list(),
     }
 }
