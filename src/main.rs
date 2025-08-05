@@ -22,6 +22,10 @@ enum Commands {
     },
     List,
     Summary,
+    Delete {
+        #[arg(long)]
+        id: u64,
+    },
 }
 
 #[derive(Serialize, Deserialize, Default)]
@@ -91,6 +95,18 @@ fn summary() {
     println!("Total expenses: ${}", total_expense);
 }
 
+fn delete(id: u64) {
+    let mut data = get_data();
+    let item_to_delete_index = data.expenses.iter().position(|e| e.id == id);
+    if let Some(item_to_delete_index) = item_to_delete_index {
+        data.expenses.remove(item_to_delete_index);
+        save_data(&data);
+        println!("Expense deleted successfully (ID: {})", id);
+    } else {
+        println!("No expense with id {}", id);
+    }
+}
+
 fn main() {
     let cli = Cli::parse();
     match cli.command {
@@ -100,5 +116,6 @@ fn main() {
         } => add(description, amount),
         Commands::List => list(),
         Commands::Summary => summary(),
+        Commands::Delete { id } => delete(id),
     }
 }
