@@ -1,6 +1,6 @@
 use std::{fs::File, io::Write};
 
-use chrono::{DateTime, Utc};
+use chrono::{DateTime, Datelike, Utc};
 use clap::{Parser, Subcommand};
 use serde::{Deserialize, Serialize};
 
@@ -21,7 +21,10 @@ enum Commands {
         amount: u64,
     },
     List,
-    Summary,
+    Summary {
+        #[arg(long)]
+        month: Option<u32>,
+    },
     Delete {
         #[arg(long)]
         id: u64,
@@ -89,9 +92,16 @@ fn list() {
     });
 }
 
-fn summary() {
+fn summary(month: Option<u32>) {
     let data = get_data();
-    let total_expense = data.expenses.iter().fold(0, |a, b| a + b.amount);
+    let total_expense = if let Some(month) = month {
+        data.expenses
+            .iter()
+            .filter(|e| e.date.month() == month)
+            .fold(0, |a, b| a + b.amount)
+    } else {
+        data.expenses.iter().fold(0, |a, b| a + b.amount)
+    };
     println!("Total expenses: ${}", total_expense);
 }
 
@@ -115,7 +125,7 @@ fn main() {
             amount,
         } => add(description, amount),
         Commands::List => list(),
-        Commands::Summary => summary(),
+        Commands::Summary { month } => summary(month),
         Commands::Delete { id } => delete(id),
     }
 }
