@@ -21,6 +21,7 @@ enum Commands {
         amount: u64,
     },
     List,
+    Summary,
 }
 
 #[derive(Serialize, Deserialize, Default)]
@@ -75,13 +76,19 @@ fn list() {
     println!("ID\tDate\t\tDescription\tAmount");
     data.expenses.iter().for_each(|e| {
         println!(
-            "{}\t{}\t{}\t\t{}",
+            "{}\t{}\t{}\t\t${}",
             e.id,
             e.date.format("%Y-%m-%d"),
             e.description,
             e.amount
         )
     });
+}
+
+fn summary() {
+    let data = get_data();
+    let total_expense = data.expenses.iter().fold(0, |a, b| a + b.amount);
+    println!("Total expenses: ${}", total_expense);
 }
 
 fn main() {
@@ -92,5 +99,6 @@ fn main() {
             amount,
         } => add(description, amount),
         Commands::List => list(),
+        Commands::Summary => summary(),
     }
 }
